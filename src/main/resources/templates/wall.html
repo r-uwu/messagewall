@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>응원 메시지 월</title><link rel="stylesheet" th:href="@{/css/style.css}"><script defer th:src="@{/js/wall.js}"></script></head>
+<body><header class="top"><a class="brand" th:href="@{/wall}">응원 메시지 월</a><nav><a th:href="@{/write}">응원 남기기</a><a th:href="@{/edit}">내 응답 수정</a><button type="button" class="secondary" id="fullscreen">전체 화면</button></nav></header>
+<main class="wall"><section class="banner"><h1><span th:text="${#numbers.formatInteger(summary.people,1,'COMMA')}">0</span>명이 후원하고
+<span th:text="${#numbers.formatInteger(summary.amount,1,'COMMA')}">0</span>원이 모였어요</h1><p th:if="${summary.closed}">함께해 주셔서 감사합니다.</p></section>
+<p th:if="${#lists.isEmpty(cards)}" class="empty">아직 승인된 응원 메시지가 없습니다.</p>
+<section class="wall-grid"><article class="message-card" th:each="card : ${cards}">
+<h2 th:text="${card.nickname}">닉네임</h2><img th:if="${card.hasImage}" th:src="@{/images/{id}(id=${card.id})}" alt="후원자 첨부 이미지" loading="lazy"><p th:if="${!#strings.isEmpty(card.content)}" class="message-text" th:text="${card.content}"></p>
+</article></section></main></body></html>

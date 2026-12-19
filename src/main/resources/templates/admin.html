@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>관리자</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body><header class="top"><a class="brand" th:href="@{/admin}">메시지 월 관리</a><nav><a th:href="@{/wall}">공개 메시지 월</a><form th:action="@{/logout}" method="post"><button class="secondary">로그아웃</button></form></nav></header>
+<main class="admin"><h1>후원 및 응답 관리</h1><p class="notice" th:if="${notice}" th:text="${notice}"></p><p class="error" th:if="${error}" th:text="${error}"></p>
+<section class="banner"><h2><span th:text="${summary.people}"></span>명 / <span th:text="${#numbers.formatInteger(summary.amount,1,'COMMA')}"></span>원</h2><p th:if="${summary.closed}">행사 종료 · 입금 확인 정보 삭제됨</p></section>
+<section th:unless="${summary.closed}" class="panel"><h2>실제 입금 등록</h2><p>계좌에서 확인한 입금을 건별로 한 번만 등록하세요.</p>
+<form th:action="@{/admin/deposit}" method="post" class="inline-form"><label>입금자명<input name="payer" required maxlength="100"></label><label>금액<input type="number" name="amount" min="1" max="100000000" required></label><button>등록</button></form>
+<div class="table-wrap"><table><thead><tr><th>번호</th><th>입금자</th><th>금액</th><th>연결</th><th>작업</th></tr></thead><tbody><tr th:each="d : ${deposits}"><td th:text="${d.id}"></td><td th:text="${d.payer}"></td><td th:text="${#numbers.formatInteger(d.amount,1,'COMMA')}"></td><td th:text="${d.used ? '연결됨' : '미연결'}"></td><td><form th:unless="${d.used}" th:action="@{/admin/deposit/{id}/delete(id=${d.id})}" method="post"><button class="secondary">삭제</button></form></td></tr></tbody></table></div></section>
+<h2>접수된 응답</h2><p th:if="${#lists.isEmpty(responses)}">등록된 응답이 없습니다.</p>
+<article class="panel" th:each="r : ${responses}"><div class="response-head"><h3 th:text="|#${r.card.id} · ${r.card.nickname}|"></h3><span class="status" th:text="${r.card.status == 'APPROVED' ? '승인' : (r.card.status == 'PENDING' ? '대기' : '반려')}"></span></div>
+<p th:unless="${summary.closed}">입금자: <strong th:text="${r.payer}"></strong> / <span th:text="${#numbers.formatInteger(r.claimedAmount,1,'COMMA')}"></span>원</p>
+<p class="message-text" th:text="${r.card.content}"></p><img class="preview" th:if="${r.card.hasImage}" th:src="@{/images/{id}(id=${r.card.id})}" alt="검수 이미지" loading="lazy">
+<div th:unless="${summary.closed}" class="inline-form"><form th:action="@{/admin/message/{id}/approve(id=${r.card.id})}" method="post" class="inline-form"><label>대조할 입금<select name="depositId" required><option value="">선택</option><option th:each="d : ${deposits}" th:if="${d.payer == r.payer and d.amount == r.claimedAmount and (!d.used or d.id == r.card.depositId) and (r.card.depositId == null or d.id == r.card.depositId)}" th:value="${d.id}" th:text="|#${d.id} ${d.payer} / ${d.amount}원|" th:selected="${d.id == r.card.depositId}"></option></select></label><button>승인</button></form>
+<form th:action="@{/admin/message/{id}/reject(id=${r.card.id})}" method="post"><button class="danger">반려 / 게시 취소</button></form></div>
+</article>
+<section class="panel" th:unless="${summary.closed}"><h2>행사 종료 및 개인정보 파기</h2><p>되돌릴 수 없습니다. 승인 메시지와 집계만 남기고 미승인 응답, 입금 원장, 인증 정보를 삭제하며 신규 접수와 수정, 검수를 종료합니다. 백업·DB 로그·외부 입금 원본은 별도로 정리해야 합니다.</p><form th:action="@{/admin/close}" method="post"><label>확인 문구: 종료 및 파기<input name="confirm" required></label><button class="danger">종료 및 파기</button></form></section>
+</main></body></html>

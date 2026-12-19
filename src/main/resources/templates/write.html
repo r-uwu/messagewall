@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}">
+<title>응원 메시지 작성</title><link rel="stylesheet" th:href="@{/css/style.css}"><script defer th:src="@{/js/forms.js}"></script></head>
+<body><header class="top"><a class="brand" th:href="@{/wall}">응원 메시지 월</a><nav><a th:href="@{/wall}">메시지 월</a><a th:href="@{/edit}">내 응답 수정</a></nav></header>
+<main class="narrow"><h1>응원 메시지 작성</h1>
+<p th:if="${closed}" class="notice">행사가 종료되었습니다.</p>
+<form th:unless="${closed}" th:action="@{/write}" method="post" enctype="multipart/form-data" data-async class="panel">
+<h2>후원 확인</h2>
+<label>입금자명<input name="payer" maxlength="100" required autocomplete="off"></label>
+<label>입금금액 (원)<input name="amount" type="number" min="1" max="100000000" required inputmode="numeric"></label>
+<small>입금금액은 후원 금액으로 함께 사용됩니다.</small>
+<h2>응원 메시지</h2>
+<label>후원자 닉네임<input name="nickname" maxlength="30" required></label>
+<label>응원 내용<textarea name="content" rows="5" maxlength="1000" placeholder="응원하는 마음을 적어 주세요."></textarea></label>
+<label>이미지 (선택)<input name="image" type="file" accept="image/jpeg,image/png"></label>
+<small>텍스트, 이미지 또는 둘 다 등록 가능 · JPG/PNG, 최대 3MB</small>
+<label>수정 비밀번호<input name="password" type="password" minlength="10" maxlength="72" required autocomplete="new-password"></label>
+<small>10자 이상. 같은 비밀번호를 사용한 응답은 한 번에 조회할 수 있습니다. 잊지 않도록 보관해 주세요.</small>
+<label class="check"><input type="checkbox" name="consent" value="true" required><span>입금자명·입금금액은 후원 확인 및 응답 수정에 사용하고 행사 종료 후 운영 DB에서 파기합니다. 닉네임·메시지·이미지·후원금액은 행사 전시 및 메시지 보관에 사용될 수 있습니다. 동의하지 않으면 등록할 수 없습니다.</span></label>
+<p class="error" role="alert" data-error hidden></p><button type="submit">메시지 제출</button>
+</form></main></body></html>
